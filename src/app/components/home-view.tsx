@@ -23,12 +23,35 @@ interface Event {
   longitude: number | null;
 }
 
+interface Location {
+  locationID: string;
+  latitude: number;
+  longitude: number;
+  events: Event[];
+}
+
 export function HomeView(props: Props) {
   const { events } = props;
 
   const mapRef = useRef<PinMapHandle>(null);
-  const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
-  const [hoveredEvent, setHoveredEvent] = useState<string | null>(null);
+
+  const [selection, setSelection] = useState<
+    | null
+    | { type: "singleEventFromSidebar"; eventID: Event["id"] }
+    | { type: "locationFromMapPin"; locationID: Location["locationID"] }
+  >(null);
+  const [eventHoveredInSidebar, setEventHoveredInSidebar] = useState<
+    Event["id"] | null
+  >(null);
+
+  const { locationsByID, eventIDToLocationID } = groupEventsByLocation(events);
+
+  const openedPinID =
+    (selection &&
+      (selection.type === "locationFromMapPin"
+        ? selection.locationID
+        : eventIDToLocationID.get(selection.eventID))) ||
+    (eventHoveredInSidebar && eventIDToLocationID.get(eventHoveredInSidebar));
 
   // TODO: Somehow show "weekly", "monthly," etc.
   return (
@@ -36,119 +59,192 @@ export function HomeView(props: Props) {
       <PinMap
         ref={mapRef}
         className="map"
-        pins={events
-          .map((event) => {
-            return event.latitude != null && event.longitude != null
-              ? {
-                  id: event.id,
-                  latitude: event.latitude,
-                  longitude: event.longitude,
-                  infoWindowContents: <InfoWindowContents event={event} />,
-                }
-              : null;
-          })
-          .filter((pin) => pin != null)}
-        selectedPinID={selectedEvent ?? hoveredEvent}
-        onPinClick={setSelectedEvent}
-      />
-      <Sidebar
-        events={events}
-        selectedEventID={selectedEvent}
-        onSelectEvent={(id) => {
-          if (id != null) {
-            mapRef.current?.panTo(id);
-          }
-          setSelectedEvent(id);
+        pins={[...locationsByID.values()].map((eventsAtLocation) => {
+          return {
+            id: eventsAtLocation.locationID,
+            latitude: eventsAtLocation.latitude,
+            longitude: eventsAtLocation.longitude,
+            infoWindowContents: (
+              <InfoWindowContents eventsAtLocation={eventsAtLocation} />
+            ),
+          };
+        })}
+        openedPinID={openedPinID}
+        onPinClick={(locationID) => {
+          setSelection({ type: "locationFromMapPin", locationID });
         }}
-        onHoverEvent={setHoveredEvent}
       />
+      <div className="home-sidebar">
+        {(() => {
+          if (selection == null) {
+            return (
+              <SidebarOverviewContents
+                events={events}
+                onSelectEvent={(eventID) => {
+                  const locationID = eventIDToLocationID.get(eventID);
+                  if (locationID != null) {
+                    mapRef.current?.panTo(locationID);
+                  }
+                  setSelection({ type: "singleEventFromSidebar", eventID });
+                }}
+                onHoverEvent={(eventID) => {
+                  setEventHoveredInSidebar(eventID);
+                }}
+              />
+            );
+          } else {
+            const eventsToDisplay =
+              selection.type === "locationFromMapPin"
+                ? locationsByID.get(selection.locationID)!.events
+                : events.filter((event) => event.id === selection.eventID);
+            return (
+              <SidebarDetailContents
+                events={eventsToDisplay}
+                onBack={() => {
+                  setSelection(null);
+                }}
+              />
+            );
+          }
+        })()}
+      </div>
     </div>
   );
 }
 
-function InfoWindowContents({ event }: { event: Event }) {
+function InfoWindowContents({
+  eventsAtLocation,
+}: {
+  eventsAtLocation: Location;
+}) {
+  const { events } = eventsAtLocation;
+  return (
+    <ul className="map-infowindow-list">
+      {events.map((event) => (
+        <li key={event.id} className="map-infowindow-list-item">
+          {event.date}: <b>{event.title}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SidebarOverviewContents(props: {
+  events: Event[];
+  onSelectEvent: (newEventID: string) => void;
+  onHoverEvent: (newEventID: string | null) => void;
+}): ReactNode {
+  const { events, onSelectEvent, onHoverEvent } = props;
   return (
     <>
-      {event.date}: <b>{event.title}</b>
+      <h2>Upcoming open jams</h2>
+      {events.map((event) => {
+        return (
+          <Fragment key={event.id}>
+            <h3>
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => {
+                  onSelectEvent(event.id);
+                }}
+                onPointerEnter={(e) => {
+                  // Keep track of hover only with devices that can actually hover
+                  // to avoid triggering confusing browser compatibility behavior.
+                  // https://humanwhocodes.com/blog/2012/07/05/ios-has-a-hover-problem/
+                  if (e.pointerType === "mouse") {
+                    onHoverEvent(event.id);
+                  }
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType === "mouse") {
+                    onHoverEvent(null);
+                  }
+                }}
+              >
+                {event.title}
+              </button>
+            </h3>
+            <p>
+              {event.timeRange +
+                (event.neighborhood != null ? ", " + event.neighborhood : "")}
+            </p>
+          </Fragment>
+        );
+      })}
     </>
   );
 }
 
-function Sidebar(props: {
+function SidebarDetailContents(props: {
   events: Event[];
-  selectedEventID: string | null;
-  onSelectEvent: (newEventID: string | null) => void;
-  onHoverEvent: (newEventID: string | null) => void;
+  onBack: () => void;
 }): ReactNode {
-  const { events, selectedEventID, onSelectEvent, onHoverEvent } = props;
-  const selectedEvent = events.find((event) => event.id === selectedEventID);
+  const { events, onBack } = props;
   return (
-    <div className="home-sidebar">
-      {selectedEvent == null ? (
-        <>
-          <h2>Upcoming open jams</h2>
-          {events.map((event) => {
-            return (
-              <Fragment key={event.id}>
-                <h3>
-                  <button
-                    type="button"
-                    className="link-button"
-                    onClick={() => {
-                      onSelectEvent(event.id);
-                    }}
-                    onPointerEnter={(e) => {
-                      // Keep track of hover only with devices that can actually hover
-                      // to avoid triggering confusing browser compatibility behavior.
-                      // https://humanwhocodes.com/blog/2012/07/05/ios-has-a-hover-problem/
-                      if (e.pointerType === "mouse") {
-                        onHoverEvent(event.id);
-                      }
-                    }}
-                    onPointerLeave={(e) => {
-                      if (e.pointerType === "mouse") {
-                        onHoverEvent(null);
-                      }
-                    }}
-                  >
-                    {event.title}
-                  </button>
-                </h3>
-                <p>
-                  {event.timeRange +
-                    (event.neighborhood != null
-                      ? ", " + event.neighborhood
-                      : "")}
-                </p>
-              </Fragment>
-            );
-          })}
-        </>
-      ) : (
-        <>
-          <button
-            type="button"
-            className="link-button"
-            onClick={() => {
-              onSelectEvent(null);
-            }}
-          >
-            &lt; all jams
-          </button>
-          <h2>{selectedEvent.title}</h2>
-          <p>{selectedEvent.timeRange}</p>
-          {selectedEvent.description}
-          {selectedEvent.neighborhood && <p>{selectedEvent.neighborhood}</p>}
-          {selectedEvent.address && (
-            <>
-              <p>{displayAddress(selectedEvent.address)}</p>
-              <a href={googleMapsURL(selectedEvent.address)}>directions</a>
-            </>
-          )}
-        </>
-      )}
-    </div>
+    <>
+      <button type="button" className="link-button" onClick={onBack}>
+        &lt; all jams
+      </button>
+      <>
+        {events.map((event) => (
+          <Fragment key={event.id}>
+            <h2>{event.title}</h2>
+            <p>{event.timeRange}</p>
+            {event.description}
+            {event.neighborhood && <p>{event.neighborhood}</p>}
+            {event.address && (
+              <>
+                <p>{displayAddress(event.address)}</p>
+                <a href={googleMapsURL(event.address)}>directions</a>
+              </>
+            )}
+          </Fragment>
+        ))}
+      </>
+    </>
   );
+}
+
+function groupEventsByLocation(events: Event[]): {
+  locationsByID: Map<Location["locationID"], Location>;
+  eventIDToLocationID: Map<Event["id"], Location["locationID"]>;
+} {
+  const locationIDFromEvent = (event: Event): string | null => {
+    return event.latitude != null && event.longitude != null
+      ? `${event.latitude},${event.longitude}`
+      : null;
+  };
+
+  const locationsByID = new Map<Location["locationID"], Location>();
+  for (const event of events) {
+    const { latitude, longitude } = event;
+    if (latitude != null && longitude != null) {
+      const key = locationIDFromEvent(event);
+      if (key != null) {
+        const aggregated = locationsByID.getOrInsertComputed(key, () => ({
+          locationID: key,
+          events: [],
+          latitude: latitude,
+          longitude: longitude,
+        }));
+        aggregated.events.push(event);
+      }
+    }
+  }
+
+  const eventIDToLocationID = new Map<Event["id"], Location["locationID"]>(
+    locationsByID
+      .values()
+      .flatMap((location) =>
+        location.events.map((event) => [event.id, location.locationID]),
+      ),
+  );
+
+  return {
+    locationsByID,
+    eventIDToLocationID,
+  };
 }
 
 function googleMapsURL(address: string): string {

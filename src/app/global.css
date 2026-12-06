@@ -107,6 +107,16 @@ body {
   max-width: 30rem;
 }
 
+.map-infowindow-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.map-infowindow-list-item {
+  margin: 0.5em;
+}
+
 /*
  * Hack:
  * Google Maps's info windows have weird asymmetrical padding

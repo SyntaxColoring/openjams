@@ -32,7 +32,7 @@ interface Props {
   ref?: Ref<PinMapHandle>;
   className: string;
   pins: Pin[];
-  selectedPinID?: string | null;
+  openedPinID?: string | null;
   onPinClick?: (pinID: string) => void;
 }
 
@@ -48,7 +48,7 @@ export interface PinMapHandle {
 }
 
 export function PinMap(props: Props) {
-  const { className, pins, selectedPinID, onPinClick } = props;
+  const { className, pins, openedPinID, onPinClick } = props;
 
   const [hoveredPin, setHoveredPin] = useState<string | null>(null);
 
@@ -77,7 +77,7 @@ export function PinMap(props: Props) {
               setHoveredPin(null);
             }
           }}
-          isOpen={pin.id === hoveredPin || pin.id === selectedPinID}
+          isOpen={pin.id === hoveredPin || pin.id === openedPinID}
         >
           {pin.infoWindowContents}
         </MarkerWithInfoWindow>

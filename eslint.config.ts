@@ -31,6 +31,7 @@ export default defineConfig(
           allowRegExp: false,
         },
       ],
+      "@typescript-eslint/no-non-null-assertion": "off",
     },
   },
   eslintReact.configs["recommended-typescript"],
