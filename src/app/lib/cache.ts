@@ -1,8 +1,7 @@
 /** Generic wrappers to use Cloudflare Workers KV as a cache. */
 
-import z from "zod";
-
 import { env } from "cloudflare:workers";
+import z from "zod";
 
 /**
  * Fetch the given keys from the cache.

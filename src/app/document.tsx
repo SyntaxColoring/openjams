@@ -1,5 +1,5 @@
-import stylesURL from "./global.css?url";
 import faviconURL from "../assets/favicon.svg";
+import stylesURL from "./global.css?url";
 
 export function Document({ children }: { children: React.ReactNode }) {
   return (

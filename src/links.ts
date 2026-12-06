@@ -1,4 +1,5 @@
 import { linkFor } from "rwsdk/router";
+
 import type App from "./worker";
 
 /**

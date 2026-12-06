@@ -2,10 +2,10 @@ import { layout, render, route } from "rwsdk/router";
 import { defineApp } from "rwsdk/worker";
 
 import { Document } from "./app/document";
-import { Home } from "./app/pages/home";
+import { Layout } from "./app/layout";
 import { About } from "./app/pages/about";
 import { Calendar } from "./app/pages/calendar";
-import { Layout } from "./app/layout";
+import { Home } from "./app/pages/home";
 
 export default defineApp([
   function cacheHeaderMiddleware({ response }) {

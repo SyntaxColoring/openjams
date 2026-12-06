@@ -1,4 +1,5 @@
 import ical, { ParameterValue } from "node-ical";
+
 import { USER_AGENT } from "../../user-agent";
 
 // TODO: This should probably be a Cloudflare binding or something.

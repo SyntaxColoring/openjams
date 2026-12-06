@@ -1,7 +1,8 @@
-import eslint from "@eslint/js";
-import eslintReact from "@eslint-react/eslint-plugin";
-import { defineConfig, includeIgnoreFile } from "eslint/config";
 import path from "node:path";
+
+import eslintReact from "@eslint-react/eslint-plugin";
+import eslint from "@eslint/js";
+import { defineConfig, includeIgnoreFile } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(

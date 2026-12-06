@@ -1,9 +1,8 @@
-import { getEventData } from "../lib/events";
-
-import { RichTextDescription } from "../components/rich-text-description";
-import { HomeView } from "../components/home-view";
-import { dateString, timeRangeString } from "../lib/date-time-strings";
 import { TIME_ZONE } from "../../time-zone";
+import { HomeView } from "../components/home-view";
+import { RichTextDescription } from "../components/rich-text-description";
+import { dateString, timeRangeString } from "../lib/date-time-strings";
+import { getEventData } from "../lib/events";
 
 export async function Home() {
   const now = Temporal.Now.instant();
