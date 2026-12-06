@@ -4,10 +4,6 @@ import { Fragment, ReactNode, useRef, useState } from "react";
 
 import { PinMap, type PinMapHandle } from "../components/map";
 
-// TODO: This should be taken from the calendar, or configurable.
-const LOCALE = "en-US";
-const TIMEZONE = "America/New_York";
-
 interface Props {
   events: Event[];
 }
@@ -18,8 +14,8 @@ interface Event {
   title: string;
   description: ReactNode;
 
-  start: number;
-  end: number;
+  date: string;
+  timeRange: string;
 
   address: string | null;
   neighborhood: string | null;
@@ -47,7 +43,7 @@ export function HomeView(props: Props) {
                   id: event.id,
                   latitude: event.latitude,
                   longitude: event.longitude,
-                  infoWindowContents: event.title,
+                  infoWindowContents: <InfoWindowContents event={event} />,
                 }
               : null;
           })
@@ -67,6 +63,14 @@ export function HomeView(props: Props) {
         onHoverEvent={setHoveredEvent}
       />
     </div>
+  );
+}
+
+function InfoWindowContents({ event }: { event: Event }) {
+  return (
+    <>
+      {event.date}: <b>{event.title}</b>
+    </>
   );
 }
 
@@ -109,7 +113,7 @@ function Sidebar(props: {
                   </button>
                 </h3>
                 <p>
-                  {timeString(event.start, event.end) +
+                  {event.timeRange +
                     (event.neighborhood != null
                       ? ", " + event.neighborhood
                       : "")}
@@ -127,8 +131,8 @@ function Sidebar(props: {
           >
             &lt; all jams
           </button>
-          <h2>{selectedEvent?.title}</h2>
-          <p>{timeString(selectedEvent.start, selectedEvent.end)}</p>
+          <h2>{selectedEvent.title}</h2>
+          <p>{selectedEvent.timeRange}</p>
           {selectedEvent.description}
           {selectedEvent.neighborhood && <p>{selectedEvent.neighborhood}</p>}
           {selectedEvent.address && (
@@ -141,18 +145,6 @@ function Sidebar(props: {
       )}
     </div>
   );
-}
-
-function timeString(start: number, end: number): string {
-  const format = Intl.DateTimeFormat(LOCALE, {
-    timeZone: TIMEZONE,
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "numeric",
-  });
-  return format.formatRange(start, end);
 }
 
 function googleMapsURL(address: string): string {

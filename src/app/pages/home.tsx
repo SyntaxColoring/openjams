@@ -2,9 +2,12 @@ import { getEventData } from "../lib/events";
 
 import { RichTextDescription } from "../components/rich-text-description";
 import { HomeView } from "../components/home-view";
+import { dateString, timeRangeString } from "../lib/date-time-strings";
+import { TIME_ZONE } from "../../time-zone";
 
 export async function Home() {
-  const eventData = await getEventData(Temporal.Now.instant());
+  const now = Temporal.Now.instant();
+  const eventData = await getEventData(now);
   return (
     <HomeView
       events={eventData.map((event) => {
@@ -15,8 +18,16 @@ export async function Home() {
           description: (
             <RichTextDescription untrustedHTML={firstOccurrence.description} />
           ),
-          start: firstOccurrence.start.epochMilliseconds,
-          end: firstOccurrence.end.epochMilliseconds,
+          date: dateString({
+            now,
+            eventStartsAt: firstOccurrence.start,
+            timeZone: TIME_ZONE,
+          }),
+          timeRange: timeRangeString(
+            firstOccurrence.start,
+            firstOccurrence.end,
+            TIME_ZONE,
+          ),
           address: firstOccurrence.location,
           latitude: firstOccurrence.geosearchResult?.latitude ?? null,
           longitude: firstOccurrence.geosearchResult?.longitude ?? null,
