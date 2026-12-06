@@ -222,23 +222,25 @@ function groupEventsByLocation(events: Event[]): {
     if (latitude != null && longitude != null) {
       const key = locationIDFromEvent(event);
       if (key != null) {
-        const aggregated = locationsByID.getOrInsertComputed(key, () => ({
-          locationID: key,
-          events: [],
-          latitude: latitude,
-          longitude: longitude,
-        }));
+        let aggregated = locationsByID.get(key);
+        if (aggregated === undefined) {
+          aggregated = {
+            locationID: key,
+            events: [],
+            latitude,
+            longitude,
+          };
+          locationsByID.set(key, aggregated);
+        }
         aggregated.events.push(event);
       }
     }
   }
 
   const eventIDToLocationID = new Map<Event["id"], Location["locationID"]>(
-    locationsByID
-      .values()
-      .flatMap((location) =>
-        location.events.map((event) => [event.id, location.locationID]),
-      ),
+    [...locationsByID.values()].flatMap((location) =>
+      location.events.map((event) => [event.id, location.locationID]),
+    ),
   );
 
   return {
