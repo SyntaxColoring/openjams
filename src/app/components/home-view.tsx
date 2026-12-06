@@ -94,7 +94,9 @@ function Sidebar(props: {
                   <button
                     type="button"
                     className="link-button"
-                    onClick={() => onSelectEvent(event.id)}
+                    onClick={() => {
+                      onSelectEvent(event.id);
+                    }}
                     onPointerEnter={(e) => {
                       // Keep track of hover only with devices that can actually hover
                       // to avoid triggering confusing browser compatibility behavior.
@@ -127,7 +129,9 @@ function Sidebar(props: {
           <button
             type="button"
             className="link-button"
-            onClick={() => onSelectEvent(null)}
+            onClick={() => {
+              onSelectEvent(null);
+            }}
           >
             &lt; all jams
           </button>

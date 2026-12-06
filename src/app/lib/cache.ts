@@ -36,12 +36,12 @@ export async function get<T extends z.ZodType>(
 /**
  * Insert a value into the cache.
  */
-export async function put<T>(
+export async function put(
   key: string,
-  value: T,
+  value: unknown,
   now: Temporal.Instant,
 ): Promise<void> {
-  return await env.KV.put(
+  await env.KV.put(
     key,
     JSON.stringify({
       data: value,

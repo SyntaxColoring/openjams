@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 export default defineConfig(
   includeIgnoreFile(path.join(import.meta.dirname, ".gitignore")),
   eslint.configs.recommended,
-  tseslint.configs.recommendedTypeChecked,
+  tseslint.configs.strictTypeChecked,
   {
     // For typed linting.
     languageOptions: {
@@ -15,6 +15,22 @@ export default defineConfig(
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
+    },
+  },
+  {
+    rules: {
+      // Same as the defaults with tseslint.configs.strictTypeChecked, except allowNumber.
+      "@typescript-eslint/restrict-template-expressions": [
+        "error",
+        {
+          allowNumber: true,
+          allowAny: false,
+          allowBoolean: false,
+          allowNever: false,
+          allowNullish: false,
+          allowRegExp: false,
+        },
+      ],
     },
   },
   eslintReact.configs["recommended-typescript"],

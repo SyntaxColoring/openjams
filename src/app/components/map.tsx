@@ -69,7 +69,9 @@ export function PinMap(props: Props) {
           key={pin.id}
           position={{ lat: pin.latitude, lng: pin.longitude }}
           onClick={() => onPinClick?.(pin.id)}
-          onMouseEnter={() => setHoveredPin(pin.id)}
+          onMouseEnter={() => {
+            setHoveredPin(pin.id);
+          }}
           onMouseLeave={() => {
             if (hoveredPin === pin.id) {
               setHoveredPin(null);

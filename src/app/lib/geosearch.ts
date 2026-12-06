@@ -38,11 +38,7 @@ export async function geosearch(
       return cached;
     } else {
       const fetched = await fetchGeosearch(query);
-      await cachePut<ResponseBody>(
-        cacheKey(query),
-        fetched,
-        Temporal.Now.instant(),
-      );
+      await cachePut(cacheKey(query), fetched, Temporal.Now.instant());
       await sleep(1000 / REQUESTS_PER_SEC);
       return fetched;
     }
