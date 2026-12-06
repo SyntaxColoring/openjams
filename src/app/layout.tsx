@@ -1,4 +1,4 @@
-import { LayoutProps } from "rwsdk/router";
+import type { LayoutProps } from "rwsdk/router";
 
 import { link } from "../links";
 

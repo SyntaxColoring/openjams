@@ -33,6 +33,11 @@ export default defineConfig(
         },
       ],
       "@typescript-eslint/no-non-null-assertion": "off",
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        { fixStyle: "inline-type-imports" },
+      ],
+      "@typescript-eslint/no-import-type-side-effects": "error",
     },
   },
   eslintReact.configs["recommended-typescript"],

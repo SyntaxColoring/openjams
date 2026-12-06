@@ -1,4 +1,4 @@
-import ical, { ParameterValue } from "node-ical";
+import ical, { type ParameterValue } from "node-ical";
 
 import { USER_AGENT } from "../../user-agent";
 

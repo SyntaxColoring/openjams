@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import sanitizeHtml from "sanitize-html";
 
 export function RichTextDescription(props: {

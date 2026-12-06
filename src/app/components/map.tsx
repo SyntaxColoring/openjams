@@ -9,13 +9,13 @@ import {
   useMapsLibrary,
 } from "@vis.gl/react-google-maps";
 import {
-  ComponentPropsWithoutRef,
-  ReactNode,
-  Ref,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+  type Ref,
 } from "react";
 
 const GOOGLE_MAPS_API_KEY = "AIzaSyB7oWu4yowUgDp7v4TnLw6UD9nB0Vtpu5I";

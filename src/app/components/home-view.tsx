@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, ReactNode, useRef, useState } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 
 import { PinMap, type PinMapHandle } from "../components/map";
 
