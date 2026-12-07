@@ -34,7 +34,6 @@ export function ObfuscatedEmailLink({ encodedEmail }: Props) {
       {
         // eslint-disable-next-line @typescript-eslint/no-misused-spread -- email will be pure ASCII.
         [...email].map((char, i) => (
-          // eslint-disable-next-line @eslint-react/no-array-index-key
           <Fragment key={i}>
             <span style={{ display: "none" }}>x@</span>
             {char}

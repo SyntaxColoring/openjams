@@ -13,6 +13,5 @@ export function RichTextDescription(props: {
   // <ul>/<ol>/<li>
   // <br> instead of <p>, unfortunately
   const sanitizedHTML = sanitizeHtml(untrustedHTML);
-  // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- Sanitized above.
   return <div dangerouslySetInnerHTML={{ __html: sanitizedHTML }} />;
 }
