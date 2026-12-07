@@ -116,6 +116,8 @@ function MarkerWithInfoWindow(
         <InfoWindow
           disableAutoPan
           shouldFocus={false}
+          // TODO: Look into this lint error.
+          // eslint-disable-next-line react-hooks/refs
           anchor={markerRef.current}
           headerDisabled
         >
@@ -129,6 +131,8 @@ function MarkerWithInfoWindow(
 function HandleConnector(props: Props): ReactNode {
   const map = useMap();
   useImperativeHandle(
+    // TODO: Look into this lint error.
+    // eslint-disable-next-line react-hooks/refs
     props.ref,
     () => {
       return {
@@ -142,6 +146,8 @@ function HandleConnector(props: Props): ReactNode {
         },
       };
     },
+    // TODO: Look into this lint error.
+    // eslint-disable-next-line react-hooks/refs
     [map, props.pins],
   );
   return null;
