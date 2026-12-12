@@ -93,7 +93,7 @@ export function PinMap(props: Props) {
           }}
           isOpen={pin.id === hoveredPin || pin.id === openedPinID}
           // Show the hovered pin's info window above others.
-          infoWindowZIndex={pin.id === hoveredPin ? 1 : undefined}
+          infoWindowZIndex={pin.id === hoveredPin ? 1 : 0}
         >
           {pin.infoWindowContents}
         </MarkerWithInfoWindow>
