@@ -92,6 +92,8 @@ export function PinMap(props: Props) {
             }
           }}
           isOpen={pin.id === hoveredPin || pin.id === openedPinID}
+          // Show the hovered pin's info window above others.
+          infoWindowZIndex={pin.id === hoveredPin ? 1 : undefined}
         >
           {pin.infoWindowContents}
         </MarkerWithInfoWindow>
@@ -118,15 +120,19 @@ function TransitLayer() {
 }
 
 function MarkerWithInfoWindow(
-  props: ComponentPropsWithoutRef<typeof AdvancedMarker> & { isOpen: boolean },
+  props: ComponentPropsWithoutRef<typeof AdvancedMarker> & {
+    isOpen: boolean;
+    infoWindowZIndex?: number;
+  },
 ): ReactNode {
-  const { children, isOpen, ...markerProps } = props;
+  const { children, isOpen, infoWindowZIndex, ...markerProps } = props;
   const [markerRef, marker] = useAdvancedMarkerRef();
   return (
     <>
       <AdvancedMarker {...markerProps} ref={markerRef} />
       {isOpen && (
         <InfoWindow
+          zIndex={infoWindowZIndex}
           disableAutoPan
           shouldFocus={false}
           anchor={marker}
