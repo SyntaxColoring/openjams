@@ -1,6 +1,6 @@
 import ical, { type ParameterValue } from "node-ical";
 
-import { USER_AGENT } from "../../user-agent";
+import { USER_AGENT } from "../../constants";
 
 // TODO: This should probably be a Cloudflare binding or something.
 const ICS_URL =

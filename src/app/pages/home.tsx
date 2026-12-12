@@ -1,4 +1,4 @@
-import { TIME_ZONE } from "../../time-zone";
+import { TIME_ZONE } from "../../constants";
 import { HomeView } from "../components/home-view";
 import { RichTextDescription } from "../components/rich-text-description";
 import { dateString, timeRangeString } from "../lib/date-time-strings";

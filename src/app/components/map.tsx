@@ -18,8 +18,7 @@ import {
   type Ref,
 } from "react";
 
-const GOOGLE_MAPS_API_KEY = "AIzaSyB7oWu4yowUgDp7v4TnLw6UD9nB0Vtpu5I";
-const GOOGLE_MAPS_MAP_ID = "a21a32af6689039c8a9b011a";
+import { GOOGLE_MAPS_API_KEY, GOOGLE_MAPS_MAP_ID } from "../../constants";
 
 const BOUNDS: Bounds = {
   north: 40.9,

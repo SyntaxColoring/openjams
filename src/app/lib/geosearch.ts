@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { USER_AGENT } from "../../user-agent";
+import { USER_AGENT } from "../../constants";
 import { get as cacheGet, put as cachePut } from "./cache";
 
 // The API doesn't define a rate limit, but this seems reasonable.
