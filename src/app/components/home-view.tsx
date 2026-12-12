@@ -73,6 +73,9 @@ export function HomeView(props: Props) {
         onPinClick={(locationID) => {
           setSelection({ type: "locationFromMapPin", locationID });
         }}
+        onPinClose={() => {
+          setSelection(null);
+        }}
       />
       <div className="home-sidebar">
         {(() => {

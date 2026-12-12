@@ -33,6 +33,9 @@ interface Props {
   pins: Pin[];
   openedPinID?: string | null;
   onPinClick?: (pinID: string) => void;
+  // Google Maps doesn't let us totally block closing a pin's info window,
+  // so when the user does that, the caller needs to listen for it and stay in sync.
+  onPinClose: () => void;
 }
 
 interface Pin {
@@ -47,7 +50,7 @@ export interface PinMapHandle {
 }
 
 export function PinMap(props: Props) {
-  const { className, pins, openedPinID, onPinClick, ref } = props;
+  const { className, pins, openedPinID, onPinClick, onPinClose, ref } = props;
 
   const id = useId();
   const map = useMap(id);
@@ -77,23 +80,39 @@ export function PinMap(props: Props) {
       mapTypeControl={false}
       streetViewControl={false}
       reuseMaps
+      onClick={() => {
+        // Clicking on a blank space in the map, or a place other than one of our pins, will have closed our InfoWindows.
+        // Inform the caller so they can keep their state in sync.
+        // Ideally, instead of Map.onClick, we would listen to InfoWindow.onClose,
+        // but that triggers spuriously whenever the React wrapper changes a prop like zIndex.
+        onPinClose();
+      }}
     >
       {pins.map((pin) => (
         <MarkerWithInfoWindow
           key={pin.id}
-          position={{ lat: pin.latitude, lng: pin.longitude }}
-          onClick={() => onPinClick?.(pin.id)}
-          onMouseEnter={() => {
-            setHoveredPin(pin.id);
+          markerProps={{
+            position: { lat: pin.latitude, lng: pin.longitude },
+            onClick: () => {
+              onPinClick?.(pin.id);
+            },
+            onMouseEnter: () => {
+              setHoveredPin(pin.id);
+            },
+            onMouseLeave: () => {
+              if (hoveredPin === pin.id) {
+                setHoveredPin(null);
+              }
+            },
           }}
-          onMouseLeave={() => {
-            if (hoveredPin === pin.id) {
-              setHoveredPin(null);
-            }
+          infoWindowProps={{
+            disableAutoPan: true,
+            shouldFocus: false,
+            headerDisabled: true,
+            // Show the hovered pin's info window above others.
+            zIndex: pin.id === hoveredPin ? 1 : 0,
           }}
           isOpen={pin.id === hoveredPin || pin.id === openedPinID}
-          // Show the hovered pin's info window above others.
-          infoWindowZIndex={pin.id === hoveredPin ? 1 : 0}
         >
           {pin.infoWindowContents}
         </MarkerWithInfoWindow>
@@ -119,25 +138,21 @@ function TransitLayer() {
   return <></>;
 }
 
-function MarkerWithInfoWindow(
-  props: ComponentPropsWithoutRef<typeof AdvancedMarker> & {
-    isOpen: boolean;
-    infoWindowZIndex?: number;
-  },
-): ReactNode {
-  const { children, isOpen, infoWindowZIndex, ...markerProps } = props;
+interface MarkerWithInfoWindowProps {
+  markerProps: ComponentPropsWithoutRef<typeof AdvancedMarker>;
+  infoWindowProps: ComponentPropsWithoutRef<typeof InfoWindow>;
+  isOpen: boolean;
+  children?: ReactNode;
+}
+
+function MarkerWithInfoWindow(props: MarkerWithInfoWindowProps): ReactNode {
+  const { markerProps, infoWindowProps, isOpen, children } = props;
   const [markerRef, marker] = useAdvancedMarkerRef();
   return (
     <>
       <AdvancedMarker {...markerProps} ref={markerRef} />
       {isOpen && (
-        <InfoWindow
-          zIndex={infoWindowZIndex}
-          disableAutoPan
-          shouldFocus={false}
-          anchor={marker}
-          headerDisabled
-        >
+        <InfoWindow {...infoWindowProps} anchor={marker}>
           {children}
         </InfoWindow>
       )}
