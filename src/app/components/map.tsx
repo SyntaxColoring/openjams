@@ -5,13 +5,13 @@ import {
   APIProvider,
   InfoWindow,
   Map as RGMMap,
+  useAdvancedMarkerRef,
   useMap,
   useMapsLibrary,
 } from "@vis.gl/react-google-maps";
 import {
   useImperativeHandle,
   useLayoutEffect,
-  useRef,
   useState,
   type ComponentPropsWithoutRef,
   type ReactNode,
@@ -108,7 +108,7 @@ function MarkerWithInfoWindow(
   props: ComponentPropsWithoutRef<typeof AdvancedMarker> & { isOpen: boolean },
 ): ReactNode {
   const { children, isOpen, ...markerProps } = props;
-  const markerRef = useRef<google.maps.marker.AdvancedMarkerElement>(null);
+  const [markerRef, marker] = useAdvancedMarkerRef();
   return (
     <>
       <AdvancedMarker {...markerProps} ref={markerRef} />
@@ -116,9 +116,7 @@ function MarkerWithInfoWindow(
         <InfoWindow
           disableAutoPan
           shouldFocus={false}
-          // TODO: Look into this lint error.
-          // eslint-disable-next-line react-hooks/refs
-          anchor={markerRef.current}
+          anchor={marker}
           headerDisabled
         >
           {children}
