@@ -2,7 +2,6 @@
 
 import {
   AdvancedMarker,
-  APIProvider,
   InfoWindow,
   Map as RGMMap,
   useAdvancedMarkerRef,
@@ -10,6 +9,7 @@ import {
   useMapsLibrary,
 } from "@vis.gl/react-google-maps";
 import {
+  useId,
   useImperativeHandle,
   useLayoutEffect,
   useState,
@@ -18,7 +18,7 @@ import {
   type Ref,
 } from "react";
 
-import { GOOGLE_MAPS_API_KEY, GOOGLE_MAPS_MAP_ID } from "../../constants";
+import { GOOGLE_MAPS_MAP_ID } from "../../constants";
 
 const BOUNDS: Bounds = {
   north: 40.9,
@@ -47,22 +47,37 @@ export interface PinMapHandle {
 }
 
 export function PinMap(props: Props) {
-  const { className, pins, openedPinID, onPinClick } = props;
+  const { className, pins, openedPinID, onPinClick, ref } = props;
+
+  const id = useId();
+  const map = useMap(id);
+  useImperativeHandle(ref, () => {
+    return {
+      panTo: (id: string) => {
+        const pin = props.pins.find((pin) => pin.id === id);
+        if (pin != null) {
+          // TODO: Simultaneous pan and zoom works inconsistently.
+          map?.setZoom(15);
+          map?.panTo({ lat: pin.latitude, lng: pin.longitude });
+        }
+      },
+    };
+  }, [map, props.pins]);
 
   const [hoveredPin, setHoveredPin] = useState<string | null>(null);
 
   return (
-    <APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
-      <RGMMap
-        className={className}
-        mapId={GOOGLE_MAPS_MAP_ID}
-        defaultBounds={getBounds(pins)}
-        restriction={{ latLngBounds: BOUNDS }}
-        mapTypeId="roadmap"
-        mapTypeControl={false}
-        streetViewControl={false}
-        reuseMaps
-      />
+    <RGMMap
+      className={className}
+      id={id}
+      mapId={GOOGLE_MAPS_MAP_ID}
+      defaultBounds={getBounds(pins)}
+      restriction={{ latLngBounds: BOUNDS }}
+      mapTypeId="roadmap"
+      mapTypeControl={false}
+      streetViewControl={false}
+      reuseMaps
+    >
       {pins.map((pin) => (
         <MarkerWithInfoWindow
           key={pin.id}
@@ -82,8 +97,7 @@ export function PinMap(props: Props) {
         </MarkerWithInfoWindow>
       ))}
       <TransitLayer />
-      <HandleConnector {...props} />
-    </APIProvider>
+    </RGMMap>
   );
 }
 
@@ -123,31 +137,6 @@ function MarkerWithInfoWindow(
       )}
     </>
   );
-}
-
-function HandleConnector(props: Props): ReactNode {
-  const map = useMap();
-  useImperativeHandle(
-    // TODO: Look into this lint error.
-    // eslint-disable-next-line react-hooks/refs
-    props.ref,
-    () => {
-      return {
-        panTo: (id: string) => {
-          const pin = props.pins.find((pin) => pin.id === id);
-          if (pin != null) {
-            // TODO: Simultaneous pan and zoom works inconsistently.
-            map?.setZoom(15);
-            map?.panTo({ lat: pin.latitude, lng: pin.longitude });
-          }
-        },
-      };
-    },
-    // TODO: Look into this lint error.
-    // eslint-disable-next-line react-hooks/refs
-    [map, props.pins],
-  );
-  return null;
 }
 
 interface Bounds {
